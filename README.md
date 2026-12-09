@@ -13,7 +13,7 @@ Start by declaring a Google Play provider.
 This should contain:
 
 - Your Google Play developer ID, this is a 19-digit number that can be found in the Google Play Console.
-- Authentication credentials for the Google Play Developer API. You can provide these either as a base64 encoded string representation of your Google Service Account JSON file, or by setting the `GOOGLE_APPLICATION_CREDENTIALS` environment variable. Refer to the [Google Developer documentation](https://developers.google.com/android-publisher/getting_started/?hl=en) for more details.
+- Authentication credentials for the Google Play Developer API. You can provide these either as a base64 encoded string representation of your Google Service Account key or Workload Identity Federation credential configuration JSON file, or by setting the `GOOGLE_APPLICATION_CREDENTIALS` environment variable. Refer to the [Google Developer documentation](https://developers.google.com/android-publisher/getting_started/?hl=en) for more details.
 
 ```hcl
 provider "googleplay" {

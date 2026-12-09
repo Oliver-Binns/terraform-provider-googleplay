@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"os"
 	"strings"
@@ -183,7 +184,7 @@ func (p *GooglePlayProvider) Schema(ctx context.Context, req provider.SchemaRequ
 		Description: "Interact with Google Play Console",
 		Attributes: map[string]schema.Attribute{
 			"service_account_json_base64": schema.StringAttribute{
-				MarkdownDescription: `The service account JSON data used to authenticate with Google:
+				MarkdownDescription: `The service account key or Workload Identity Federation credential configuration JSON used to authenticate with Google:
 				https://developers.google.com/android-publisher/getting_started#service-account`,
 				Optional:  true,
 				Sensitive: true,
@@ -224,7 +225,7 @@ func (p *GooglePlayProvider) Configure(ctx context.Context, req provider.Configu
 			return
 		}
 
-		service, err := androidpublisher.NewService(ctx, option.WithAuthCredentialsJSON(option.ServiceAccount, rawJson))
+		service, err := newServiceFromJSON(ctx, rawJson)
 		if err != nil {
 			resp.Diagnostics.AddError(
 				"Error creating Android Publisher service",
@@ -296,4 +297,25 @@ func grantMatchesApp(grant *androidpublisher.Grant, appID string) bool {
 	}
 	components := strings.Split(grant.Name, "/")
 	return len(components) > 5 && components[5] == appID
+}
+
+func newServiceFromJSON(ctx context.Context, rawJson []byte, opts ...option.ClientOption) (*androidpublisher.Service, error) {
+	var credentials struct {
+		Type string `json:"type"`
+	}
+	if err := json.Unmarshal(rawJson, &credentials); err != nil {
+		return nil, err
+	}
+
+	var credType option.CredentialsType
+	switch credentials.Type {
+	case string(option.ServiceAccount):
+		credType = option.ServiceAccount
+	case string(option.ExternalAccount):
+		credType = option.ExternalAccount
+	default:
+		return nil, fmt.Errorf("unsupported credentials type %q, expected %q or %q", credentials.Type, option.ServiceAccount, option.ExternalAccount)
+	}
+
+	return androidpublisher.NewService(ctx, append(opts, option.WithAuthCredentialsJSON(credType, rawJson))...)
 }
