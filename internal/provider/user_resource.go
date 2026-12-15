@@ -192,8 +192,10 @@ func (r *UserResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 		return
 	}
 
+	found := false
 	for _, user := range users {
 		if user.Email == email {
+			found = true
 			data.ID = types.StringValue(user.Email)
 			data.Name = types.StringValue(user.Name)
 			data.Email = types.StringValue(user.Email)
@@ -203,6 +205,11 @@ func (r *UserResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 			resp.Diagnostics.Append(diag...)
 			break
 		}
+	}
+
+	if !found {
+		resp.State.RemoveResource(ctx)
+		return
 	}
 
 	// Save data into Terraform state
