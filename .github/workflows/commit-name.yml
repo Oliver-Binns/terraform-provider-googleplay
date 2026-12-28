@@ -13,7 +13,7 @@ jobs:
   build:
     name: Validate Pull Request
     if: github.event.pull_request.draft == false
-    runs-on: macos-26
+    runs-on: ubuntu-latest
 
     steps:
       - name: Add Path Globally
@@ -21,6 +21,6 @@ jobs:
 
       - name: Validate Pull Request Name
         id: versioning
-        uses: Oliver-Binns/Versioning@cfca1d3a426a681e0bb975fcbcaaa886bc35d6ff # 1.5.3
+        uses: Oliver-Binns/Versioning@518a86944edd9c91f8d93fce714db07e76c88f5d # 1.5.5
         with:
           ACTION_TYPE: 'Validate'
