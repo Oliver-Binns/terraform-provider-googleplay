@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -192,17 +193,23 @@ func (r *UserResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 		return
 	}
 
+	found := false
 	for _, user := range users {
-		if user.Email == email {
+		if strings.EqualFold(user.Email, email) {
+			found = true
 			data.ID = types.StringValue(user.Email)
 			data.Name = types.StringValue(user.Name)
-			data.Email = types.StringValue(user.Email)
 
 			var diag diag.Diagnostics
 			data.ExpandedPermissions, diag = types.SetValueFrom(ctx, types.StringType, user.DeveloperAccountPermissions)
 			resp.Diagnostics.Append(diag...)
 			break
 		}
+	}
+
+	if !found {
+		resp.State.RemoveResource(ctx)
+		return
 	}
 
 	// Save data into Terraform state
