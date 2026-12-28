@@ -49,3 +49,13 @@ func TestUserReadKeepsUserPresentInAccount(t *testing.T) {
 
 	assert.False(t, resp.State.Raw.IsNull())
 }
+
+func TestUserReadKeepsUserWhenEmailCaseDiffers(t *testing.T) {
+	resp := readUser(t, "User@Example.com")
+
+	require.False(t, resp.State.Raw.IsNull())
+
+	var data userResourceModel
+	require.False(t, resp.State.Get(context.Background(), &data).HasError())
+	assert.Equal(t, "User@Example.com", data.Email.ValueString())
+}
