@@ -116,6 +116,18 @@ func TestGrantAccessReconcilesExistingDifferentPermissions(t *testing.T) {
 	assert.ElementsMatch(t, []string{"CAN_VIEW_APP_QUALITY", "CAN_REPLY_TO_REVIEWS"}, grant.AppLevelPermissions)
 }
 
+func TestGrantAccessReconcilesExistingWhenEmailCaseDiffers(t *testing.T) {
+	f := &fakePlayAPI{existing: []string{"CAN_VIEW_FINANCIAL_DATA"}}
+	client := newFakeClient(t, f)
+
+	_, err := client.GrantAccess(context.Background(), "User@Example.com", "app1",
+		[]AppLevelPermission{"CAN_VIEW_APP_QUALITY"})
+
+	require.NoError(t, err)
+	assert.Equal(t, 0, f.createCalls)
+	assert.Equal(t, 1, f.patchCalls)
+}
+
 func TestGrantAccessPropagatesUnrelatedCreateError(t *testing.T) {
 	f := &fakePlayAPI{createCode: http.StatusBadRequest}
 	client := newFakeClient(t, f)
