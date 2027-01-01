@@ -241,7 +241,7 @@ func (r *AppIAMResource) Read(ctx context.Context, req resource.ReadRequest, res
 
 	var found *androidpublisher.Grant
 	for _, user := range users {
-		if user.Email != userID {
+		if !strings.EqualFold(user.Email, userID) {
 			continue
 		}
 		for _, grant := range user.Grants {

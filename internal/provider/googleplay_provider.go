@@ -122,7 +122,7 @@ func (c *GooglePlayClient) grantExists(ctx context.Context, email string, appID 
 		return false, err
 	}
 	for _, user := range users {
-		if user.Email != email {
+		if !strings.EqualFold(user.Email, email) {
 			continue
 		}
 		for _, grant := range user.Grants {
