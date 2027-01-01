@@ -27,7 +27,7 @@ jobs:
 
       - name: Increment Version
         id: versioning
-        uses: Oliver-Binns/Versioning@518a86944edd9c91f8d93fce714db07e76c88f5d # 1.5.5
+        uses: Oliver-Binns/Versioning@f1d16cf18f6c878cc490194805e84ff2e0f39cec # 1.6.0
         with:
           ACTION_TYPE: Release
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
